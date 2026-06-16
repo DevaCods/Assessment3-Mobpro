@@ -18,7 +18,8 @@ class AuthRepository(
             userPreferences.saveUser(
                 token = response.loginResult.token,
                 userId = response.loginResult.userId,
-                name = response.loginResult.name
+                name = response.loginResult.name,
+                email = email
             )
         }
         return response
@@ -30,4 +31,5 @@ class AuthRepository(
 
     fun getToken() = userPreferences.token
     fun getUserName() = userPreferences.name
+    fun getUserEmail() = userPreferences.email
 }
