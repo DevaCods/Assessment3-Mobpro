@@ -2,7 +2,6 @@ package com.devakisatya0003.mobproasesmen3.ui.auth
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.devakisatya0003.mobproasesmen3.data.remote.api.ApiConfig
 import com.devakisatya0003.mobproasesmen3.data.repository.AuthRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -53,5 +52,13 @@ class AuthViewModel(
         }
     }
 
+    fun logout() {
+        viewModelScope.launch {
+            repository.logout()
+        }
+    }
+
     fun getToken() = repository.getToken()
+    fun getName() = repository.getUserName()
+    fun getEmail() = repository.getUserEmail()
 }
