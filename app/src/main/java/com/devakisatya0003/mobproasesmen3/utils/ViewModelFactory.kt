@@ -9,6 +9,7 @@ import com.devakisatya0003.mobproasesmen3.data.remote.api.ApiConfig
 import com.devakisatya0003.mobproasesmen3.data.repository.AuthRepository
 import com.devakisatya0003.mobproasesmen3.data.repository.StoryRepository
 import com.devakisatya0003.mobproasesmen3.ui.auth.AuthViewModel
+import com.devakisatya0003.mobproasesmen3.ui.home.HomeViewModel
 
 class ViewModelFactory(private val context: Context) : ViewModelProvider.Factory {
 
@@ -33,6 +34,8 @@ class ViewModelFactory(private val context: Context) : ViewModelProvider.Factory
         return when {
             modelClass.isAssignableFrom(AuthViewModel::class.java) ->
                 AuthViewModel(authRepository) as T
+            modelClass.isAssignableFrom(HomeViewModel::class.java) ->
+                HomeViewModel(storyRepository) as T
             else -> throw IllegalArgumentException("Unknown ViewModel: ${modelClass.name}")
         }
     }
