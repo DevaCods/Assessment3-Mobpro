@@ -1,0 +1,77 @@
+package com.devakisatya0003.mobproasesmen3.ui
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import com.devakisatya0003.mobproasesmen3.ui.auth.AuthViewModel
+import com.devakisatya0003.mobproasesmen3.ui.auth.LoginScreen
+import com.devakisatya0003.mobproasesmen3.ui.auth.RegisterScreen
+import com.devakisatya0003.mobproasesmen3.utils.ViewModelFactory
+
+object Routes {
+    const val LOGIN = "login"
+    const val REGISTER = "register"
+    const val HOME = "home"
+    const val DETAIL = "detail/{storyId}"
+    const val ADD_STORY = "add_story"
+    const val PROFILE = "profile"
+
+    fun detail(storyId: String) = "detail/$storyId"
+}
+
+@Composable
+fun AppNavigation() {
+    val navController = rememberNavController()
+    val context = LocalContext.current
+    val factory = ViewModelFactory(context)
+    val authViewModel: AuthViewModel = viewModel(factory = factory)
+    val token by authViewModel.getToken().collectAsState(initial = "")
+
+    val startDestination = if (token.isNotEmpty()) Routes.HOME else Routes.LOGIN
+
+    NavHost(navController = navController, startDestination = startDestination) {
+        composable(Routes.LOGIN) {
+            LoginScreen(
+                onLoginSuccess = {
+                    navController.navigate(Routes.HOME) {
+                        popUpTo(Routes.LOGIN) { inclusive = true }
+                    }
+                },
+                onNavigateToRegister = {
+                    navController.navigate(Routes.REGISTER)
+                },
+                viewModel = authViewModel
+            )
+        }
+        composable(Routes.REGISTER) {
+            RegisterScreen(
+                onRegisterSuccess = {
+                    navController.navigate(Routes.LOGIN) {
+                        popUpTo(Routes.REGISTER) { inclusive = true }
+                    }
+                },
+                onNavigateToLogin = {
+                    navController.popBackStack()
+                },
+                viewModel = authViewModel
+            )
+        }
+        composable(Routes.HOME) {
+            // HomeScreen akan dibuat selanjutnya
+        }
+        composable(Routes.DETAIL) {
+            // DetailScreen akan dibuat selanjutnya
+        }
+        composable(Routes.ADD_STORY) {
+            // AddStoryScreen akan dibuat selanjutnya
+        }
+        composable(Routes.PROFILE) {
+            // ProfileScreen akan dibuat selanjutnya
+        }
+    }
+}

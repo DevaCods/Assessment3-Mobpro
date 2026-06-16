@@ -52,4 +52,6 @@ class AuthViewModel(
             }
         }
     }
+
+    fun getToken() = repository.getToken()
 }
