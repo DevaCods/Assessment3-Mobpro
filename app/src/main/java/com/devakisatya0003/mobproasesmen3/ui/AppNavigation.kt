@@ -8,9 +8,13 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.devakisatya0003.mobproasesmen3.ui.add.AddStoryScreen
 import com.devakisatya0003.mobproasesmen3.ui.auth.AuthViewModel
 import com.devakisatya0003.mobproasesmen3.ui.auth.LoginScreen
 import com.devakisatya0003.mobproasesmen3.ui.auth.RegisterScreen
+import com.devakisatya0003.mobproasesmen3.ui.detail.DetailScreen
+import com.devakisatya0003.mobproasesmen3.ui.home.HomeScreen
+import com.devakisatya0003.mobproasesmen3.ui.profile.ProfileScreen
 import com.devakisatya0003.mobproasesmen3.utils.ViewModelFactory
 
 object Routes {
@@ -62,16 +66,49 @@ fun AppNavigation() {
             )
         }
         composable(Routes.HOME) {
-            // HomeScreen akan dibuat selanjutnya
+            HomeScreen(
+                onNavigateToDetail = { storyId ->
+                    navController.navigate(Routes.detail(storyId))
+                },
+                onNavigateToAdd = {
+                    navController.navigate(Routes.ADD_STORY)
+                },
+                onNavigateToProfile = {
+                    navController.navigate(Routes.PROFILE)
+                },
+                onLogout = {
+                    navController.navigate(Routes.LOGIN) {
+                        popUpTo(Routes.HOME) { inclusive = true }
+                    }
+                }
+            )
         }
-        composable(Routes.DETAIL) {
-            // DetailScreen akan dibuat selanjutnya
+        composable(Routes.DETAIL) { backStackEntry ->
+            val storyId = backStackEntry.arguments?.getString("storyId") ?: ""
+            DetailScreen(
+                storyId = storyId,
+                onNavigateBack = { navController.popBackStack() }
+            )
         }
         composable(Routes.ADD_STORY) {
-            // AddStoryScreen akan dibuat selanjutnya
+            AddStoryScreen(
+                onNavigateBack = { navController.popBackStack() },
+                onSuccess = {
+                    navController.navigate(Routes.HOME) {
+                        popUpTo(Routes.HOME) { inclusive = true }
+                    }
+                }
+            )
         }
         composable(Routes.PROFILE) {
-            // ProfileScreen akan dibuat selanjutnya
+            ProfileScreen(
+                onNavigateBack = { navController.popBackStack() },
+                onLogout = {
+                    navController.navigate(Routes.LOGIN) {
+                        popUpTo(Routes.HOME) { inclusive = true }
+                    }
+                }
+            )
         }
     }
 }
