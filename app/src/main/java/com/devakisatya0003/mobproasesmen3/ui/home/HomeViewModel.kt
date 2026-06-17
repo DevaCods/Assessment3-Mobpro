@@ -21,29 +21,23 @@ class HomeViewModel(
     private val _uiState = MutableStateFlow(HomeUiState())
     val uiState: StateFlow<HomeUiState> = _uiState
 
-    fun getStories(token: String) {
+    fun getStories() {
         viewModelScope.launch {
             _uiState.value = HomeUiState(isLoading = true)
             try {
-                val response = storyRepository.getStories(token)
-                if (!response.error) {
-                    _uiState.value = HomeUiState(stories = response.listStory)
-                } else {
-                    _uiState.value = HomeUiState(errorMessage = response.message)
-                }
+                val stories = storyRepository.getStories()
+                _uiState.value = HomeUiState(stories = stories)
             } catch (e: Exception) {
                 _uiState.value = HomeUiState(errorMessage = "Tidak ada koneksi internet")
             }
         }
     }
 
-    fun deleteStory(token: String, id: String) {
+    fun deleteStory(id: String) {
         viewModelScope.launch {
             try {
-                val response = storyRepository.deleteStory(token, id)
-                if (!response.error) {
-                    getStories(token)
-                }
+                storyRepository.deleteStory(id)
+                getStories()
             } catch (e: Exception) {
                 _uiState.value = _uiState.value.copy(errorMessage = "Gagal menghapus story")
             }

@@ -6,8 +6,6 @@ import com.devakisatya0003.mobproasesmen3.data.repository.StoryRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
-import okhttp3.MultipartBody
-import okhttp3.RequestBody
 
 data class AddStoryUiState(
     val isLoading: Boolean = false,
@@ -22,16 +20,12 @@ class AddStoryViewModel(
     private val _uiState = MutableStateFlow(AddStoryUiState())
     val uiState: StateFlow<AddStoryUiState> = _uiState
 
-    fun addStory(token: String, photo: MultipartBody.Part, description: RequestBody) {
+    fun addStory(name: String, email: String, description: String, photoBytes: ByteArray) {
         viewModelScope.launch {
             _uiState.value = AddStoryUiState(isLoading = true)
             try {
-                val response = storyRepository.addStory(token, photo, description)
-                if (!response.error) {
-                    _uiState.value = AddStoryUiState(isSuccess = true)
-                } else {
-                    _uiState.value = AddStoryUiState(errorMessage = response.message)
-                }
+                storyRepository.addStory(name, email, description, photoBytes)
+                _uiState.value = AddStoryUiState(isSuccess = true)
             } catch (e: Exception) {
                 _uiState.value = AddStoryUiState(errorMessage = "Tidak ada koneksi internet")
             }

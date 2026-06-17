@@ -21,16 +21,12 @@ class DetailViewModel(
     private val _uiState = MutableStateFlow(DetailUiState())
     val uiState: StateFlow<DetailUiState> = _uiState
 
-    fun getDetail(token: String, id: String) {
+    fun getDetail(id: String) {
         viewModelScope.launch {
             _uiState.value = DetailUiState(isLoading = true)
             try {
-                val response = storyRepository.getDetailStory(token, id)
-                if (!response.error) {
-                    _uiState.value = DetailUiState(story = response.story)
-                } else {
-                    _uiState.value = DetailUiState(errorMessage = response.message)
-                }
+                val story = storyRepository.getDetailStory(id)
+                _uiState.value = DetailUiState(story = story)
             } catch (e: Exception) {
                 _uiState.value = DetailUiState(errorMessage = "Tidak ada koneksi internet")
             }
