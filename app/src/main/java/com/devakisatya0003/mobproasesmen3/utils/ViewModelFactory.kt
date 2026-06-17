@@ -11,6 +11,7 @@ import com.devakisatya0003.mobproasesmen3.data.repository.StoryRepository
 import com.devakisatya0003.mobproasesmen3.ui.add.AddStoryViewModel
 import com.devakisatya0003.mobproasesmen3.ui.auth.AuthViewModel
 import com.devakisatya0003.mobproasesmen3.ui.detail.DetailViewModel
+import com.devakisatya0003.mobproasesmen3.ui.edit.EditStoryViewModel
 import com.devakisatya0003.mobproasesmen3.ui.home.HomeViewModel
 
 class ViewModelFactory(private val context: Context) : ViewModelProvider.Factory {
@@ -42,6 +43,8 @@ class ViewModelFactory(private val context: Context) : ViewModelProvider.Factory
                 DetailViewModel(storyRepository) as T
             modelClass.isAssignableFrom(AddStoryViewModel::class.java) ->
                 AddStoryViewModel(storyRepository) as T
+            modelClass.isAssignableFrom(EditStoryViewModel::class.java) ->
+                EditStoryViewModel(storyRepository) as T
             else -> throw IllegalArgumentException("Unknown ViewModel: ${modelClass.name}")
         }
     }
