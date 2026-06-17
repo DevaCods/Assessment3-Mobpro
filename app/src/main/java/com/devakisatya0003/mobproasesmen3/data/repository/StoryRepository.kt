@@ -12,8 +12,8 @@ class StoryRepository(
 ) {
     private val apiKey = SupabaseConfig.API_KEY
 
-    suspend fun getStories(): List<StoryItem> {
-        return supabaseService.getStories(apiKey)
+    suspend fun getStories(email: String): List<StoryItem> {
+        return supabaseService.getStories(apiKey, "eq.$email")
     }
 
     suspend fun getDetailStory(id: String): StoryItem? {

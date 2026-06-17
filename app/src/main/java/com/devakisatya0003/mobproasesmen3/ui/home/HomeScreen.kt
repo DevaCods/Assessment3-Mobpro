@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
 import com.devakisatya0003.mobproasesmen3.data.remote.response.StoryItem
+import com.devakisatya0003.mobproasesmen3.ui.auth.AuthViewModel
 import com.devakisatya0003.mobproasesmen3.utils.ViewModelFactory
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -37,9 +38,11 @@ fun HomeScreen(
     var showDeleteDialog by remember { mutableStateOf(false) }
     var selectedStoryId by remember { mutableStateOf("") }
     val snackbarHostState = remember { SnackbarHostState() }
+    val authViewModel: AuthViewModel = viewModel(factory = factory)
+    val email by authViewModel.getEmail().collectAsState(initial = "")
 
-    LaunchedEffect(Unit) {
-        homeViewModel.getStories()
+    LaunchedEffect(email) {
+        if (email.isNotEmpty()) homeViewModel.getStories(email)
     }
 
     LaunchedEffect(uiState.errorMessage) {
@@ -104,7 +107,7 @@ fun HomeScreen(
             text = { Text("Yakin ingin menghapus jurnal ini?") },
             confirmButton = {
                 TextButton(onClick = {
-                    homeViewModel.deleteStory(selectedStoryId)
+                    homeViewModel.deleteStory(selectedStoryId, email)
                     showDeleteDialog = false
                 }) {
                     Text("Hapus", color = MaterialTheme.colorScheme.error)

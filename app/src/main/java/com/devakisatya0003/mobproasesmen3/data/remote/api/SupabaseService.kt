@@ -9,6 +9,7 @@ interface SupabaseService {
     @GET("rest/v1/stories")
     suspend fun getStories(
         @Header("apikey") apiKey: String,
+        @Query("email") email: String,
         @Query("select") select: String = "*",
         @Query("order") order: String = "created_at.desc"
     ): List<StoryItem>
