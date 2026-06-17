@@ -26,6 +26,12 @@ android {
         buildConfigField(
             "String", "API_KEY", localProperties.getProperty("API_KEY")
         )
+        buildConfigField(
+            "String", "SUPABASE_URL", localProperties.getProperty("SUPABASE_URL")
+        )
+        buildConfigField(
+            "String", "SUPABASE_KEY", localProperties.getProperty("SUPABASE_KEY")
+        )
     }
 
     buildTypes {
