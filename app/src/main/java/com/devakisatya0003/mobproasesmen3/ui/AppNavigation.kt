@@ -15,6 +15,7 @@ import com.devakisatya0003.mobproasesmen3.ui.add.AddStoryScreen
 import com.devakisatya0003.mobproasesmen3.ui.auth.AuthViewModel
 import com.devakisatya0003.mobproasesmen3.ui.auth.LoginScreen
 import com.devakisatya0003.mobproasesmen3.ui.detail.DetailScreen
+import com.devakisatya0003.mobproasesmen3.ui.edit.EditStoryScreen
 import com.devakisatya0003.mobproasesmen3.ui.home.HomeScreen
 import com.devakisatya0003.mobproasesmen3.ui.profile.ProfileScreen
 import com.devakisatya0003.mobproasesmen3.utils.ViewModelFactory
@@ -25,9 +26,11 @@ object Routes {
     const val HOME = "home"
     const val DETAIL = "detail/{storyId}"
     const val ADD_STORY = "add_story"
+    const val EDIT_STORY = "edit_story/{storyId}"
     const val PROFILE = "profile"
 
     fun detail(storyId: String) = "detail/$storyId"
+    fun editStory(storyId: String) = "edit_story/$storyId"
 }
 
 @Composable
@@ -50,7 +53,6 @@ fun AppNavigation() {
 
     NavHost(navController = navController, startDestination = startDestination!!) {
         composable(Routes.LOGIN) {
-            android.util.Log.d("NAV_DEBUG", "Rendering LOGIN composable")
             LoginScreen(
                 onLoginSuccess = {
                     navController.navigate(Routes.HOME) {
@@ -61,7 +63,6 @@ fun AppNavigation() {
             )
         }
         composable(Routes.HOME) {
-            android.util.Log.d("NAV_DEBUG", "Rendering HOME composable")
             HomeScreen(
                 onNavigateToDetail = { storyId ->
                     navController.navigate(Routes.detail(storyId))
@@ -73,6 +74,7 @@ fun AppNavigation() {
                     navController.navigate(Routes.PROFILE)
                 },
                 onLogout = {
+                    authViewModel.resetState()
                     navController.navigate(Routes.LOGIN) {
                         popUpTo(0) { inclusive = true }
                     }
@@ -80,15 +82,16 @@ fun AppNavigation() {
             )
         }
         composable(Routes.DETAIL) { backStackEntry ->
-            android.util.Log.d("NAV_DEBUG", "Rendering DETAIL composable")
             val storyId = backStackEntry.arguments?.getString("storyId") ?: ""
             DetailScreen(
                 storyId = storyId,
-                onNavigateBack = { navController.popBackStack() }
+                onNavigateBack = { navController.popBackStack() },
+                onNavigateToEdit = {
+                    navController.navigate(Routes.editStory(storyId))
+                }
             )
         }
         composable(Routes.ADD_STORY) {
-            android.util.Log.d("NAV_DEBUG", "Rendering ADD_STORY composable")
             AddStoryScreen(
                 onNavigateBack = { navController.popBackStack() },
                 onSuccess = {
@@ -98,8 +101,19 @@ fun AppNavigation() {
                 }
             )
         }
+        composable(Routes.EDIT_STORY) { backStackEntry ->
+            val storyId = backStackEntry.arguments?.getString("storyId") ?: ""
+            EditStoryScreen(
+                storyId = storyId,
+                onNavigateBack = { navController.popBackStack() },
+                onSuccess = {
+                    navController.navigate(Routes.HOME) {
+                        popUpTo(Routes.HOME) { inclusive = true }
+                    }
+                }
+            )
+        }
         composable(Routes.PROFILE) {
-            android.util.Log.d("NAV_DEBUG", "Rendering PROFILE composable")
             ProfileScreen(
                 onNavigateBack = { navController.popBackStack() },
                 onLogout = {
