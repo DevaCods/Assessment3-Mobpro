@@ -88,8 +88,11 @@ fun ProfileScreen(
 
             Button(
                 onClick = {
+                    android.util.Log.d("LOGOUT_DEBUG", "Button clicked")
                     authViewModel.logout()
+                    android.util.Log.d("LOGOUT_DEBUG", "logout() called, calling onLogout()")
                     onLogout()
+                    android.util.Log.d("LOGOUT_DEBUG", "onLogout() called")
                 },
                 modifier = Modifier.fillMaxWidth(),
                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)

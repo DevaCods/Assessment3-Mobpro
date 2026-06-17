@@ -27,7 +27,7 @@ class AddStoryViewModel(
                 storyRepository.addStory(name, email, description, photoBytes)
                 _uiState.value = AddStoryUiState(isSuccess = true)
             } catch (e: Exception) {
-                _uiState.value = AddStoryUiState(errorMessage = "Tidak ada koneksi internet")
+                _uiState.value = AddStoryUiState(errorMessage = "Error: ${e.message}")
             }
         }
     }

@@ -6,9 +6,11 @@ import retrofit2.http.*
 
 interface SupabaseService {
 
-    @GET("rest/v1/stories?select=*&order=created_at.desc")
+    @GET("rest/v1/stories")
     suspend fun getStories(
-        @Header("apikey") apiKey: String
+        @Header("apikey") apiKey: String,
+        @Query("select") select: String = "*",
+        @Query("order") order: String = "created_at.desc"
     ): List<StoryItem>
 
     @GET("rest/v1/stories")
@@ -29,7 +31,7 @@ interface SupabaseService {
     suspend fun deleteStory(
         @Header("apikey") apiKey: String,
         @Query("id") id: String
-    )
+    ): retrofit2.Response<Unit>
 
     @PUT("storage/v1/object/story-photos/{fileName}")
     suspend fun uploadPhoto(

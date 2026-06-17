@@ -39,7 +39,7 @@ class HomeViewModel(
                 storyRepository.deleteStory(id)
                 getStories()
             } catch (e: Exception) {
-                _uiState.value = _uiState.value.copy(errorMessage = "Gagal menghapus story")
+                _uiState.value = _uiState.value.copy(errorMessage = "Delete error: ${e.message}")
             }
         }
     }
