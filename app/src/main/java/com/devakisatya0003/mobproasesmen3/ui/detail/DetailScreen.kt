@@ -14,7 +14,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
-import com.devakisatya0003.mobproasesmen3.ui.auth.AuthViewModel
 import com.devakisatya0003.mobproasesmen3.utils.ViewModelFactory
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -26,12 +25,10 @@ fun DetailScreen(
     val context = LocalContext.current
     val factory = ViewModelFactory(context)
     val detailViewModel: DetailViewModel = viewModel(factory = factory)
-    val authViewModel: AuthViewModel = viewModel(factory = factory)
     val uiState by detailViewModel.uiState.collectAsState()
-    val token by authViewModel.getToken().collectAsState(initial = "")
 
-    LaunchedEffect(token) {
-        if (token.isNotEmpty()) detailViewModel.getDetail(token, storyId)
+    LaunchedEffect(storyId) {
+        detailViewModel.getDetail(storyId)
     }
 
     Scaffold(

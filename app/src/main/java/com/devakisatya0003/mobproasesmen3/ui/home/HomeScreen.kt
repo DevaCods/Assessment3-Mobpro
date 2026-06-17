@@ -20,7 +20,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
 import com.devakisatya0003.mobproasesmen3.data.remote.response.StoryItem
-import com.devakisatya0003.mobproasesmen3.ui.auth.AuthViewModel
 import com.devakisatya0003.mobproasesmen3.utils.ViewModelFactory
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -34,15 +33,13 @@ fun HomeScreen(
     val context = LocalContext.current
     val factory = ViewModelFactory(context)
     val homeViewModel: HomeViewModel = viewModel(factory = factory)
-    val authViewModel: AuthViewModel = viewModel(factory = factory)
     val uiState by homeViewModel.uiState.collectAsState()
-    val token by authViewModel.getToken().collectAsState(initial = "")
     var showDeleteDialog by remember { mutableStateOf(false) }
     var selectedStoryId by remember { mutableStateOf("") }
     val snackbarHostState = remember { SnackbarHostState() }
 
-    LaunchedEffect(token) {
-        if (token.isNotEmpty()) homeViewModel.getStories(token)
+    LaunchedEffect(Unit) {
+        homeViewModel.getStories()
     }
 
     LaunchedEffect(uiState.errorMessage) {
@@ -107,7 +104,7 @@ fun HomeScreen(
             text = { Text("Yakin ingin menghapus jurnal ini?") },
             confirmButton = {
                 TextButton(onClick = {
-                    homeViewModel.deleteStory(token, selectedStoryId)
+                    homeViewModel.deleteStory(selectedStoryId)
                     showDeleteDialog = false
                 }) {
                     Text("Hapus", color = MaterialTheme.colorScheme.error)

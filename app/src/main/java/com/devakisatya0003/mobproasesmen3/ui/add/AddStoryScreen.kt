@@ -1,5 +1,7 @@
 package com.devakisatya0003.mobproasesmen3.ui.add
 
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -23,11 +25,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
 import com.devakisatya0003.mobproasesmen3.ui.auth.AuthViewModel
 import com.devakisatya0003.mobproasesmen3.utils.ViewModelFactory
-import com.devakisatya0003.mobproasesmen3.utils.uriToFile
-import okhttp3.MediaType.Companion.toMediaType
-import okhttp3.MultipartBody
-import okhttp3.RequestBody.Companion.asRequestBody
-import okhttp3.RequestBody.Companion.toRequestBody
+import java.io.ByteArrayOutputStream
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -40,7 +38,8 @@ fun AddStoryScreen(
     val addViewModel: AddStoryViewModel = viewModel(factory = factory)
     val authViewModel: AuthViewModel = viewModel(factory = factory)
     val uiState by addViewModel.uiState.collectAsState()
-    val token by authViewModel.getToken().collectAsState(initial = "")
+    val name by authViewModel.getName().collectAsState(initial = "")
+    val email by authViewModel.getEmail().collectAsState(initial = "")
 
     var description by remember { mutableStateOf("") }
     var imageUri by remember { mutableStateOf<Uri?>(null) }
@@ -114,11 +113,16 @@ fun AddStoryScreen(
                 Button(
                     onClick = {
                         imageUri?.let { uri ->
-                            val file = uriToFile(uri, context)
-                            val requestFile = file.asRequestBody("image/jpeg".toMediaType())
-                            val photoPart = MultipartBody.Part.createFormData("photo", file.name, requestFile)
-                            val descriptionBody = description.toRequestBody("text/plain".toMediaType())
-                            addViewModel.addStory(token, photoPart, descriptionBody)
+                            val inputStream = context.contentResolver.openInputStream(uri)
+                            val originalBitmap = BitmapFactory.decodeStream(inputStream)
+                            inputStream?.close()
+
+                            val resizedBitmap = resizeBitmap(originalBitmap, 600)
+                            val stream = ByteArrayOutputStream()
+                            resizedBitmap.compress(Bitmap.CompressFormat.JPEG, 60, stream)
+                            val photoBytes = stream.toByteArray()
+
+                            addViewModel.addStory(name, email, description, photoBytes)
                         }
                     },
                     modifier = Modifier.fillMaxWidth(),
@@ -129,4 +133,14 @@ fun AddStoryScreen(
             }
         }
     }
+}
+
+private fun resizeBitmap(bitmap: Bitmap, maxSize: Int): Bitmap {
+    val width = bitmap.width
+    val height = bitmap.height
+    val ratio = minOf(maxSize.toFloat() / width, maxSize.toFloat() / height)
+    if (ratio >= 1f) return bitmap
+    val newWidth = (width * ratio).toInt()
+    val newHeight = (height * ratio).toInt()
+    return Bitmap.createScaledBitmap(bitmap, newWidth, newHeight, true)
 }
