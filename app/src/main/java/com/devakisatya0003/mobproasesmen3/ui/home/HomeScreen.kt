@@ -8,6 +8,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -22,6 +23,7 @@ import coil.compose.AsyncImage
 import com.devakisatya0003.mobproasesmen3.data.remote.response.StoryItem
 import com.devakisatya0003.mobproasesmen3.ui.auth.AuthViewModel
 import com.devakisatya0003.mobproasesmen3.utils.ViewModelFactory
+import com.devakisatya0003.mobproasesmen3.utils.isInternetAvailable
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -34,15 +36,21 @@ fun HomeScreen(
     val context = LocalContext.current
     val factory = ViewModelFactory(context)
     val homeViewModel: HomeViewModel = viewModel(factory = factory)
+    val authViewModel: AuthViewModel = viewModel(factory = factory)
     val uiState by homeViewModel.uiState.collectAsState()
+    val email by authViewModel.getEmail().collectAsState(initial = "")
     var showDeleteDialog by remember { mutableStateOf(false) }
     var selectedStoryId by remember { mutableStateOf("") }
     val snackbarHostState = remember { SnackbarHostState() }
-    val authViewModel: AuthViewModel = viewModel(factory = factory)
-    val email by authViewModel.getEmail().collectAsState(initial = "")
 
     LaunchedEffect(email) {
-        if (email.isNotEmpty()) homeViewModel.getStories(email)
+        if (email.isNotEmpty()) {
+            if (isInternetAvailable(context)) {
+                homeViewModel.getStories(email)
+            } else {
+                homeViewModel.setOfflineError()
+            }
+        }
     }
 
     LaunchedEffect(uiState.errorMessage) {
@@ -63,7 +71,11 @@ fun HomeScreen(
             )
         },
         floatingActionButton = {
-            FloatingActionButton(onClick = onNavigateToAdd) {
+            FloatingActionButton(onClick = {
+                if (isInternetAvailable(context)) {
+                    onNavigateToAdd()
+                }
+            }) {
                 Icon(Icons.Default.Add, contentDescription = "Tambah Story")
             }
         },
@@ -76,6 +88,25 @@ fun HomeScreen(
                 contentAlignment = Alignment.Center
             ) {
                 CircularProgressIndicator()
+            }
+        } else if (!isInternetAvailable(context) && uiState.stories.isEmpty()) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(paddingValues),
+                contentAlignment = Alignment.Center
+            ) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text("Tidak ada koneksi internet", style = MaterialTheme.typography.bodyLarge)
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Button(onClick = {
+                        if (email.isNotEmpty() && isInternetAvailable(context)) {
+                            homeViewModel.getStories(email)
+                        }
+                    }) {
+                        Text("Coba Lagi")
+                    }
+                }
             }
         } else {
             LazyColumn(

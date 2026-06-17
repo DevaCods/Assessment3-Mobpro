@@ -33,6 +33,10 @@ class HomeViewModel(
         }
     }
 
+    fun setOfflineError() {
+        _uiState.value = HomeUiState(errorMessage = "Tidak ada koneksi internet")
+    }
+
     fun deleteStory(id: String, email: String) {
         viewModelScope.launch {
             try {
