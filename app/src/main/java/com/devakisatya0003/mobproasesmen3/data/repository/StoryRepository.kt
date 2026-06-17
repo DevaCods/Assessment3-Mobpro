@@ -43,6 +43,27 @@ class StoryRepository(
         return result.first()
     }
 
+    suspend fun updateStory(
+        id: String,
+        description: String,
+        photoBytes: ByteArray?
+    ): StoryItem {
+        val body = mutableMapOf(
+            "description" to description
+        )
+
+        if (photoBytes != null) {
+            val fileName = "${UUID.randomUUID()}.jpg"
+            val requestBody = photoBytes.toRequestBody("image/jpeg".toMediaType())
+            supabaseService.uploadPhoto(apiKey, "image/jpeg", fileName, requestBody)
+            val photoUrl = "${SupabaseConfig.BASE_URL}/storage/v1/object/public/story-photos/$fileName"
+            body["photo_url"] = photoUrl
+        }
+
+        val result = supabaseService.updateStory(apiKey, "eq.$id", body)
+        return result.first()
+    }
+
     suspend fun deleteStory(id: String) {
         supabaseService.deleteStory(apiKey, "eq.$id")
     }
