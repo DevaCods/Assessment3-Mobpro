@@ -28,6 +28,14 @@ interface SupabaseService {
         @Body body: Map<String, String>
     ): List<StoryItem>
 
+    @PATCH("rest/v1/stories")
+    @Headers("Prefer: return=representation")
+    suspend fun updateStory(
+        @Header("apikey") apiKey: String,
+        @Query("id") id: String,
+        @Body body: Map<String, String>
+    ): List<StoryItem>
+
     @DELETE("rest/v1/stories")
     suspend fun deleteStory(
         @Header("apikey") apiKey: String,
