@@ -10,11 +10,13 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import coil.compose.AsyncImage
 import com.devakisatya0003.mobproasesmen3.ui.auth.AuthViewModel
 import com.devakisatya0003.mobproasesmen3.utils.ViewModelFactory
 
@@ -29,6 +31,7 @@ fun ProfileScreen(
     val authViewModel: AuthViewModel = viewModel(factory = factory)
     val name by authViewModel.getName().collectAsState(initial = "")
     val email by authViewModel.getEmail().collectAsState(initial = "")
+    val photoUrl by authViewModel.getPhoto().collectAsState(initial = "")
 
     Scaffold(
         topBar = {
@@ -59,12 +62,23 @@ fun ProfileScreen(
                     .background(MaterialTheme.colorScheme.primary),
                 contentAlignment = Alignment.Center
             ) {
-                Text(
-                    text = name.firstOrNull()?.uppercase() ?: "?",
-                    color = MaterialTheme.colorScheme.onPrimary,
-                    fontSize = 40.sp,
-                    fontWeight = FontWeight.Bold
-                )
+                if (photoUrl.isNotEmpty()) {
+                    AsyncImage(
+                        model = photoUrl,
+                        contentDescription = "Foto profil",
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier
+                            .size(100.dp)
+                            .clip(CircleShape)
+                    )
+                } else {
+                    Text(
+                        text = name.firstOrNull()?.uppercase() ?: "?",
+                        color = MaterialTheme.colorScheme.onPrimary,
+                        fontSize = 40.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
             }
 
             Text(name, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
