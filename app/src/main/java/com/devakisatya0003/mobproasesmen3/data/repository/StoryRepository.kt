@@ -1,32 +1,49 @@
 package com.devakisatya0003.mobproasesmen3.data.repository
 
-import com.devakisatya0003.mobproasesmen3.data.remote.api.ApiService
-import com.devakisatya0003.mobproasesmen3.data.remote.response.DetailStoryResponse
-import com.devakisatya0003.mobproasesmen3.data.remote.response.GeneralResponse
-import com.devakisatya0003.mobproasesmen3.data.remote.response.StoryResponse
-import okhttp3.MultipartBody
-import okhttp3.RequestBody
+import com.devakisatya0003.mobproasesmen3.data.remote.api.SupabaseConfig
+import com.devakisatya0003.mobproasesmen3.data.remote.api.SupabaseService
+import com.devakisatya0003.mobproasesmen3.data.remote.response.StoryItem
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.RequestBody.Companion.toRequestBody
+import java.util.UUID
 
 class StoryRepository(
-    private val apiService: ApiService
+    private val supabaseService: SupabaseService
 ) {
-    suspend fun getStories(token: String): StoryResponse {
-        return apiService.getStories("Bearer $token")
+    private val apiKey = SupabaseConfig.API_KEY
+
+    suspend fun getStories(): List<StoryItem> {
+        return supabaseService.getStories(apiKey)
     }
 
-    suspend fun getDetailStory(token: String, id: String): DetailStoryResponse {
-        return apiService.getDetailStory("Bearer $token", id)
+    suspend fun getDetailStory(id: String): StoryItem? {
+        val result = supabaseService.getStoryDetail(apiKey, "eq.$id")
+        return result.firstOrNull()
     }
 
     suspend fun addStory(
-        token: String,
-        photo: MultipartBody.Part,
-        description: RequestBody
-    ): GeneralResponse {
-        return apiService.addStory("Bearer $token", photo, description)
+        name: String,
+        email: String,
+        description: String,
+        photoBytes: ByteArray
+    ): StoryItem {
+        val fileName = "${UUID.randomUUID()}.jpg"
+        val requestBody = photoBytes.toRequestBody("image/jpeg".toMediaType())
+        supabaseService.uploadPhoto(apiKey, "image/jpeg", fileName, requestBody)
+
+        val photoUrl = "${SupabaseConfig.BASE_URL}/storage/v1/object/public/story-photos/$fileName"
+
+        val body = mapOf(
+            "name" to name,
+            "email" to email,
+            "description" to description,
+            "photo_url" to photoUrl
+        )
+        val result = supabaseService.addStory(apiKey, body)
+        return result.first()
     }
 
-    suspend fun deleteStory(token: String, id: String): GeneralResponse {
-        return apiService.deleteStory("Bearer $token", id)
+    suspend fun deleteStory(id: String) {
+        supabaseService.deleteStory(apiKey, "eq.$id")
     }
 }

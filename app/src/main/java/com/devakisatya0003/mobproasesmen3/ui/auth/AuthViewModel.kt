@@ -24,10 +24,10 @@ class AuthViewModel(
     fun signInWithGoogle(googleUser: GoogleUserData) {
         viewModelScope.launch {
             _uiState.value = AuthUiState(isLoading = true)
-            val result = repository.loginWithGoogle(googleUser)
-            result.onSuccess {
+            try {
+                repository.loginWithGoogle(googleUser)
                 _uiState.value = AuthUiState(isSuccess = true)
-            }.onFailure { e ->
+            } catch (e: Exception) {
                 _uiState.value = AuthUiState(errorMessage = e.message ?: "Login gagal")
             }
         }

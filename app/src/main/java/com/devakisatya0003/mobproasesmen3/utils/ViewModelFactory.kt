@@ -5,7 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import com.devakisatya0003.mobproasesmen3.data.local.datastore.UserPreferences
 import com.devakisatya0003.mobproasesmen3.data.local.datastore.dataStore
-import com.devakisatya0003.mobproasesmen3.data.remote.api.ApiConfig
+import com.devakisatya0003.mobproasesmen3.data.remote.api.SupabaseConfig
 import com.devakisatya0003.mobproasesmen3.data.repository.AuthRepository
 import com.devakisatya0003.mobproasesmen3.data.repository.StoryRepository
 import com.devakisatya0003.mobproasesmen3.ui.add.AddStoryViewModel
@@ -19,16 +19,16 @@ class ViewModelFactory(private val context: Context) : ViewModelProvider.Factory
         UserPreferences.getInstance(context.dataStore)
     }
 
-    private val apiService by lazy {
-        ApiConfig.getApiService()
+    private val supabaseService by lazy {
+        SupabaseConfig.getSupabaseService()
     }
 
     private val authRepository by lazy {
-        AuthRepository(apiService, userPreferences)
+        AuthRepository(userPreferences)
     }
 
     private val storyRepository by lazy {
-        StoryRepository(apiService)
+        StoryRepository(supabaseService)
     }
 
     @Suppress("UNCHECKED_CAST")
