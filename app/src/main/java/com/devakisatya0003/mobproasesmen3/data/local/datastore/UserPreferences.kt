@@ -17,18 +17,21 @@ class UserPreferences private constructor(private val dataStore: DataStore<Prefe
     private val userIdKey = stringPreferencesKey("user_id")
     private val nameKey = stringPreferencesKey("name")
     private val emailKey = stringPreferencesKey("email")
+    private val photoUrlKey = stringPreferencesKey("photo_url")
 
     val token: Flow<String> = dataStore.data.map { prefs -> prefs[tokenKey] ?: "" }
     val userId: Flow<String> = dataStore.data.map { prefs -> prefs[userIdKey] ?: "" }
     val name: Flow<String> = dataStore.data.map { prefs -> prefs[nameKey] ?: "" }
     val email: Flow<String> = dataStore.data.map { prefs -> prefs[emailKey] ?: "" }
+    val photoUrl: Flow<String> = dataStore.data.map { prefs -> prefs[photoUrlKey] ?: "" }
 
-    suspend fun saveUser(token: String, userId: String, name: String, email: String) {
+    suspend fun saveUser(token: String, userId: String, name: String, email: String, photoUrl: String) {
         dataStore.edit { prefs ->
             prefs[tokenKey] = token
             prefs[userIdKey] = userId
             prefs[nameKey] = name
             prefs[emailKey] = email
+            prefs[photoUrlKey] = photoUrl
         }
     }
 
