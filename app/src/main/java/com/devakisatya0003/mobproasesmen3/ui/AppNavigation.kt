@@ -11,7 +11,6 @@ import androidx.navigation.compose.rememberNavController
 import com.devakisatya0003.mobproasesmen3.ui.add.AddStoryScreen
 import com.devakisatya0003.mobproasesmen3.ui.auth.AuthViewModel
 import com.devakisatya0003.mobproasesmen3.ui.auth.LoginScreen
-import com.devakisatya0003.mobproasesmen3.ui.auth.RegisterScreen
 import com.devakisatya0003.mobproasesmen3.ui.detail.DetailScreen
 import com.devakisatya0003.mobproasesmen3.ui.home.HomeScreen
 import com.devakisatya0003.mobproasesmen3.ui.profile.ProfileScreen
@@ -19,7 +18,6 @@ import com.devakisatya0003.mobproasesmen3.utils.ViewModelFactory
 
 object Routes {
     const val LOGIN = "login"
-    const val REGISTER = "register"
     const val HOME = "home"
     const val DETAIL = "detail/{storyId}"
     const val ADD_STORY = "add_story"
@@ -45,22 +43,6 @@ fun AppNavigation() {
                     navController.navigate(Routes.HOME) {
                         popUpTo(Routes.LOGIN) { inclusive = true }
                     }
-                },
-                onNavigateToRegister = {
-                    navController.navigate(Routes.REGISTER)
-                },
-                viewModel = authViewModel
-            )
-        }
-        composable(Routes.REGISTER) {
-            RegisterScreen(
-                onRegisterSuccess = {
-                    navController.navigate(Routes.LOGIN) {
-                        popUpTo(Routes.REGISTER) { inclusive = true }
-                    }
-                },
-                onNavigateToLogin = {
-                    navController.popBackStack()
                 },
                 viewModel = authViewModel
             )
